@@ -30,6 +30,10 @@
 
 /* --- YOUR IMPORTS GO HERE --- */
 
+import { useMemo, useState, useEffect } from "react";
+
+import NavBar from "./components/NavBar";
+
 // STEP 2: Create and export the App component
 // Use: export default function App() { ... }
 //
@@ -55,3 +59,166 @@
 /* --- YOUR COMPONENT CODE GOES HERE --- */
 
 // imports go below here
+// const productCatalog = [
+//     {
+//         id: 1,
+//         name: "",
+//         origin: "",
+//         price: ,
+//         roast: "",
+//         notes: "",
+//         image: ,
+//         badge: ""
+//     },
+//     {
+//         id: 2,
+//         name: "",
+//         origin: "",
+//         price: ,
+//         roast: "",
+//         notes: "",
+//         image: ,
+//         badge: ""
+//     },
+//     {
+//         id: 3,
+//         name: "",
+//         origin: "",
+//         price: ,
+//         roast: "",
+//         notes: "",
+//         image: ,
+//         badge: ""
+//     },
+//     {
+//         id: 4,
+//         name: "",
+//         origin: "",
+//         price: ,
+//         roast: "",
+//         notes: "",
+//         image: ,
+//         badge: ""
+//     },
+//     {
+//         id: 5,
+//         name: "",
+//         origin: "",
+//         price: ,
+//         roast: "",
+//         notes: "",
+//         image: ,
+//         badge: ""
+//     },
+//     {
+//         id: 6,
+//         name: "",
+//         origin: "",
+//         price: ,
+//         roast: "",
+//         notes: "",
+//         image: ,
+//         badge: ""
+//     },
+// ];
+
+export default function App() {
+  const [cartOpen, setCartOpen] = useState(false);
+  const [cartItems, SetCartItems] = useState([]);
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === "undefined") return "light";
+    const savedTheme = window.localStorage.getItem("theme");
+    if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", theme === "dark");
+    window.localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  // const: is a standard way to declare a constant function in react.
+
+  // const: is like writing a label in permanent marker on a box: once you put something inside and seal it, it cannot be changed, or swapped out for something else.
+
+  const toggleCart = () => setCartOpen((open) => !open);
+
+  const addToCart = (product) => {
+    setCartItems((current) => {
+      const existing = current.find((item) => item.id === product.id);
+      // HINT: The id attributes (like id="shop") are anchor targets
+      // for the navigation links in the NavBar.
+      if (existing) {
+        return current.map((item) =>
+          item.id === product.id ? { ...item, qty: item.qty + 1 } : item,
+        );
+      }
+
+      return [...current, { ...product, qty: 1 }];
+    });
+  };
+
+  const updateCartQty = (id, delta) => {
+    setCartItems((current) =>
+      current
+        .map((item) =>
+          item.id === id
+            ? { ...item, qty: math.max(0, item.qty + delta) }
+            : item,
+        )
+        .filter((item) => item.qty > 0),
+    );
+  };
+
+  const removeFromCart = (id) => {
+    setCartItems((current) => current.filter((item) => item.id !== id));
+  };
+
+  const cartCount = useMemo(
+    () => cartItems.reduce((sum, item) => (sum = item.qty), 0),
+    [cartItems],
+  );
+
+  return (
+    <div className="app">
+      {/* SHOPPING CART */}
+
+      {/* NAVBAR */}
+      <NavBar
+        toggleCart={toggleCart}
+        cartCount={cartCount}
+        theme={theme}
+        onToggleTheme={() =>
+          setTheme((current) => (current === "light" ? "dark" : "light"))
+        }
+      />
+
+      {/* HERO */}
+      <section className="hero bg-hero">
+        <div className="hero-grid"></div>
+      </section>
+
+      {/* RIBBON TICKER */}
+
+      {/* FEATURES / CAROUSEL */}
+      <section className="features bg-features" id="shop"></section>
+
+      {/* PRODUCT SHOWCASE */}
+      <section className="bg-cta"></section>
+
+      {/* CTA */}
+      <section className="bg-cta"></section>
+
+      {/* ABOUT */}
+      <section className="bg-cta" id="about"></section>
+
+      {/* CONTACT */}
+      <section className="bg-cta" id="contact"></section>
+
+      {/* FOOTER */}
+      <section className="bg-footer"></section>
+    </div>
+  );
+}
